@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Spotify Popout Resizer (Local)",
+  "version": "1.0",
+  "description": "Restore and remember size/position of Spotify pop-out windows (local).",
+  "permissions": [
+    "windows",
+    "tabs",
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://open.spotify.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {},
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}
