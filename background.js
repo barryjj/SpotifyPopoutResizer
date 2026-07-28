@@ -126,8 +126,6 @@ async function tabIsSpotifyMiniPlayer(tab) {
   }
 }
 
-
-
 // Restore full geometry immediately and schedule full reapply attempts.
 // Also update creationTimes to block immediate saves after restore.
 async function restoreFromStorageToWindow(windowId) {
