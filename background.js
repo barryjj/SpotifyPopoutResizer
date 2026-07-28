@@ -71,28 +71,62 @@ async function logWindowInfo(label, windowId) {
 function safeExecuteScript(tabId, func) {
   return new Promise((resolve) => {
     try {
-      if (!chrome.scripting || !chrome.scripting.executeScript) return resolve(null);
-      chrome.scripting.executeScript({ target: { tabId }, func }, (results) => {
-        try {
-          if (!results || !results[0] || results[0].result === undefined) return resolve(null);
-          resolve(results[0].result);
-        } catch (e) { resolve(null); }
-      });
-    } catch (e) { resolve(null); }
+      if (!chrome.scripting?.executeScript) {
+        resolve(null);
+        return;
+      }
+
+      chrome.scripting.executeScript(
+        {
+          target: { tabId },
+          func
+        },
+        (results) => {
+          const error = chrome.runtime.lastError;
+
+          if (error) {
+            console.debug(
+              '[spotify-resizer] executeScript skipped:',
+              error.message
+            );
+            resolve(null);
+            return;
+          }
+
+          resolve(results?.[0]?.result ?? null);
+        }
+      );
+    } catch (error) {
+      console.debug(
+        '[spotify-resizer] executeScript exception:',
+        error?.message || error
+      );
+      resolve(null);
+    }
   });
 }
 
 async function tabIsSpotifyMiniPlayer(tab) {
   try {
-    if (!tab || !tab.id) return false;
-    // Attempt to read the real DOM title from the tab via scripting API
-    const title = await safeExecuteScript(tab.id, () => document && document.title ? document.title : null);
-    // Fall back to the tab's cached title property if scripting is unavailable
+    if (!tab?.id || !tab.url) return false;
+
+    if (!tab.url.startsWith('https://open.spotify.com/')) {
+      return false;
+    }
+
+    const title = await safeExecuteScript(
+      tab.id,
+      () => document?.title || null
+    );
+
     const resolved = title || tab.title || null;
-    if (!resolved) return false;
     return String(resolved).trim() === 'Spotify MiniPlayer';
-  } catch (e) { return false; }
+  } catch {
+    return false;
+  }
 }
+
+
 
 // Restore full geometry immediately and schedule full reapply attempts.
 // Also update creationTimes to block immediate saves after restore.
